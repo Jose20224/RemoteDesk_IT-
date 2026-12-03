@@ -28,7 +28,7 @@ const health:RequestListener=(req,res)=>{if(req.url==="/health"){res.writeHead(2
 const cert=process.env.TLS_CERT_PATH, key=process.env.TLS_KEY_PATH;
 if(Boolean(cert)!==Boolean(key)) throw Error('Configurar certificado y clave juntos');
 const http=cert&&key?createTLS({cert:readFileSync(cert),key:readFileSync(key),minVersion:'TLSv1.2'},health):createServer(health);
-const origins=new Set((process.env.ALLOWED_ORIGINS??'null').split(',').map(x=>x.trim()));
+const origins=new Set((process.env.ALLOWED_ORIGINS??'null,file://').split(',').map(x=>x.trim()));
 const wss=new WebSocketServer({server:http,verifyClient:({origin}:{origin:string})=>!origin||origins.has(origin),maxPayload:65536});
 wss.on("connection",(ws,req)=>{const ip=req.socket.remoteAddress ?? "unknown";if([...clients].filter(c=>c.ip===ip).length>=maxIp){ws.close(1008,"connection limit");return}const c:Client={ws,ip,times:[]};clients.add(c);
  ws.on("close",()=>cleanup(c));ws.on("error",()=>{});
