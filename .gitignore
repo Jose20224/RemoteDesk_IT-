@@ -1,3 +1,20 @@
-node_modules/
-dist/
+# Dependencies
+/node_modules/
+
+# Build output
+/dist/
+/app/dist/
+
+# Electron packaging artifacts
+/release/
+/.builder-cache/
+
+# Local environment files
 .env
+.env.*
+!.env.example
+
+# Debug logs
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*

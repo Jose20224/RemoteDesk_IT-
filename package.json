@@ -5,11 +5,12 @@
   "type": "module",
   "scripts": {
     "build": "tsc",
-    "start": "node dist/server/index.js",
+    "start": "node --env-file-if-exists=.env dist/server/index.js",
     "test": "npm run build && node dist/tests/integration.js && node dist/tests/permissions.js",
     "app:build": "vite build --config app/vite.config.mjs",
     "app": "npm run app:build && electron app/main.cjs",
-    "test:driver": "node tests/driver-check.cjs"
+    "test:driver": "node tests/driver-check.cjs",
+    "installer": "npm run app:build && electron-builder --win nsis --x64 --publish never"
   },
   "dependencies": {
     "@jitsi/robotjs": "^0.6.24",
@@ -24,7 +25,36 @@
     "@types/react-dom": "^19.3.0",
     "@types/ws": "^8.5.0",
     "electron": "^45.6.1",
+    "electron-builder": "^26.18.0",
     "typescript": "^5.7.0",
     "vite": "^8.4.1"
+  },
+  "main": "app/main.cjs",
+  "description": "Soporte remoto con consentimiento",
+  "author": "RemoteDesk IT",
+  "build": {
+    "appId": "it.remotedesk.client",
+    "productName": "RemoteDesk IT",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "app/dist/**/*",
+      "app/*.cjs",
+      "package.json"
+    ],
+    "asarUnpack": [
+      "node_modules/@jitsi/robotjs/**/*"
+    ],
+    "npmRebuild": false,
+    "electronDist": "node_modules/electron/dist",
+    "win": {
+      "signAndEditExecutable": false
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowElevation": false
+    }
   }
 }

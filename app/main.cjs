@@ -1,7 +1,8 @@
 const {app,BrowserWindow,desktopCapturer,dialog,session,globalShortcut}=require('electron');
 const path=require('path');
 app.whenReady().then(()=>{
- const win=new BrowserWindow({width:1050,height:760,alwaysOnTop:true,webPreferences:{contextIsolation:true,nodeIntegration:false,sandbox:true}});
+ const win=new BrowserWindow({width:1050,height:760,alwaysOnTop:true,webPreferences:{preload:path.join(__dirname,"preload.cjs"),contextIsolation:true,nodeIntegration:false,sandbox:true}});
+ const control=require("./control.cjs").bindControl(win);
  win.setMenuBarVisibility(false);
  win.webContents.setWindowOpenHandler(()=>({action:'deny'}));
  win.webContents.on('will-navigate',e=>e.preventDefault());
@@ -11,9 +12,10 @@ app.whenReady().then(()=>{
   const sources=await desktopCapturer.getSources({types:['screen'],thumbnailSize:{width:0,height:0}});
   if(!sources.length){callback({});return}
   const result=await dialog.showMessageBox(win,{type:'question',title:'Compartir pantalla',message:'Selecciona la pantalla que deseas compartir',detail:'Solo se compartirá después de aceptar la solicitud. Puedes desconectar en cualquier momento.',buttons:[...sources.map(s=>s.name),'Cancelar'],cancelId:sources.length,noLink:true});
+  control.select(sources[result.response]?.display_id);
   callback(result.response<sources.length?{video:sources[result.response]}:{});
  });
- globalShortcut.register('CommandOrControl+Shift+Escape',()=>win.webContents.sendInputEvent({type:'keyDown',keyCode:'Escape'}));
+ globalShortcut.register('CommandOrControl+Shift+Escape',()=>{control.revoke();win.webContents.executeJavaScript("window.dispatchEvent(new Event('remotedesk-stop'))").catch(()=>{})});
  win.loadFile(path.join(__dirname,'dist','index.html'));
 });
 app.on('window-all-closed',()=>app.quit());app.on('will-quit',()=>globalShortcut.unregisterAll());
