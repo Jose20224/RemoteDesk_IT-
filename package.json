@@ -1,0 +1,1 @@
+{"name":"remotedesk-it","version":"0.1.0","private":true,"type":"module","scripts":{"build":"tsc","start":"node dist/server/index.js","test":"npm run build && node dist/tests/integration.js"},"dependencies":{"ws":"^8.18.0","zod":"^4.6.7"},"devDependencies":{"@types/node":"^22.0.0","@types/ws":"^8.5.0","typescript":"^5.7.0"}}
