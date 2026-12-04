@@ -1,16 +1,18 @@
 {
   "name": "remotedesk-it",
-  "version": "0.1.0",
+  "version": "0.2.7",
   "private": true,
   "type": "module",
   "scripts": {
     "build": "tsc",
     "start": "node --env-file-if-exists=.env dist/server/index.js",
-    "test": "npm run build && node dist/tests/integration.js && node dist/tests/permissions.js",
+    "test": "npm run build && node dist/tests/integration.js && node dist/tests/permissions.js && node dist/tests/host-history.js",
     "app:build": "vite build --config app/vite.config.mjs",
     "app": "npm run app:build && electron app/main.cjs",
     "test:driver": "node tests/driver-check.cjs",
     "installer": "npm run app:build && electron-builder --win nsis --x64 --publish never",
+    "installer:host": "npm run app:build && electron-builder --win nsis --x64 --publish never --config.appId=it.remotedesk.host --config.productName=\"RemoteDesk IT Asociado\" --config.win.icon=assets/remotedesk3.ico --config.extraMetadata.main=app/entry-host.cjs --config.directories.output=release\\asociado",
+    "installer:technician": "npm run app:build && electron-builder --win nsis --x64 --publish never --config.appId=it.remotedesk.technician --config.productName=\"RemoteDesk IT Tecnico\" --config.win.icon=assets/remotedesk.ico --config.extraMetadata.main=app/entry-technician.cjs",
     "app:technician": "npm run app:build && node app/launch-technician.cjs",
     "app:host": "npm run app:build && node app/launch-host.cjs"
   },
@@ -51,7 +53,8 @@
     "npmRebuild": false,
     "electronDist": "node_modules/electron/dist",
     "win": {
-      "signAndEditExecutable": false
+      "icon": "assets/remotedesk.ico",
+      "signExecutable": false
     },
     "nsis": {
       "oneClick": false,

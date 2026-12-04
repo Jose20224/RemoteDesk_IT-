@@ -1,0 +1,879 @@
+.host-session,
+.session-shell {
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  min-width: 0;
+  min-height: 0;
+  box-sizing: border-box;
+  overflow: hidden;
+  background: #0a0f13;
+  color: #dfe3e8;
+  font: 13px "Segoe UI", sans-serif;
+}
+
+.host-session *,
+.host-session *::before,
+.host-session *::after,
+.session-shell *,
+.session-shell *::before,
+.session-shell *::after {
+  box-sizing: border-box;
+}
+
+.host-session {
+  border: 2px solid #20d18b;
+  display: flex;
+  flex-direction: column;
+}
+
+.host-session > .host-session-topbar {
+  height: 42px;
+  min-height: 42px;
+  padding: 0 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: #14532d;
+  color: #ecfdf5;
+  font-size: 11px;
+}
+
+.host-session-connection,
+.host-session-connection small,
+.host-session-header-actions,
+.host-session-header-actions > span,
+.host-session-panel button,
+.host-control-toggle > span,
+.live-permission > span,
+.incoming-details strong,
+.incoming-warning,
+.incoming-file button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.host-session-connection {
+  min-width: 0;
+}
+
+.host-session-connection > div {
+  min-width: 0;
+}
+
+.host-session-connection strong {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.host-session-connection small {
+  margin-top: 2px;
+  color: #bbf7d0;
+  font-size: 9px;
+}
+
+.host-session-status-dot,
+.host-session-heading i,
+.session-live-badge i,
+.session-permission i {
+  width: 7px;
+  height: 7px;
+  flex: none;
+  border-radius: 50%;
+  background: #4ade80;
+}
+
+.host-session-header-actions {
+  flex: none;
+}
+
+.host-session-header-actions > span {
+  color: #c4f1d3;
+  font-size: 10px;
+}
+
+.host-session-workspace {
+  width: 100%;
+  height: calc(100% - 42px);
+  min-height: 0;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 16px 18px !important;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  overflow: hidden;
+}
+
+.host-session .host-session-panel {
+  width: min(310px, 32vw);
+  min-width: 205px;
+  max-height: 100%;
+  margin: 0;
+  padding: 14px;
+  overflow-y: auto;
+  background: #1c2024;
+  border: 1px solid #3f4850;
+  border-radius: 10px;
+  box-shadow: 0 16px 45px #0005;
+}
+
+.host-session-heading {
+  min-width: 0;
+  padding-bottom: 12px;
+  margin-bottom: 6px;
+  border-bottom: 1px solid #3f4850;
+}
+
+.host-session-heading h2 {
+  margin: 0;
+  color: #f3f6f8;
+  font-size: 13px;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.host-session-heading p {
+  margin: 4px 0 0;
+  color: #a9bac8;
+  font-size: 10px;
+  overflow-wrap: anywhere;
+}
+
+.host-session-heading > span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 7px;
+  border-radius: 20px;
+  background: #14532d;
+  color: #dcfce7;
+  font-size: 9px;
+  white-space: nowrap;
+}
+
+.host-session-heading-actions {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.host-session-heading-actions > span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 7px;
+  border-radius: 20px;
+  background: #14532d;
+  color: #dcfce7;
+  font-size: 9px;
+  white-space: nowrap;
+}
+
+.host-session button.host-session-tools-button {
+  width: 26px;
+  min-width: 26px;
+  min-height: 26px;
+  padding: 4px;
+  border-color: #3f4850;
+  background: #14191d;
+  color: #b6c4ce;
+}
+
+.host-session-heading i {
+  width: 5px;
+  height: 5px;
+}
+
+.host-session .host-control-toggle,
+.host-session .live-permission {
+  min-height: 30px;
+  margin: 0;
+  padding: 5px 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  border: 0;
+  color: #dfe3e8;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.host-session .host-control-toggle > span,
+.host-session .live-permission > span {
+  min-width: 0;
+}
+
+.host-session .host-control-toggle input[type="checkbox"],
+.host-session .live-permission input[type="checkbox"] {
+  appearance: none;
+  position: relative;
+  width: 32px;
+  height: 18px;
+  flex: none;
+  margin: 0;
+  border: 0;
+  border-radius: 12px;
+  background: #56616a;
+  cursor: pointer;
+  transition: background-color 140ms ease;
+}
+
+.host-session .host-control-toggle input[type="checkbox"]::after,
+.host-session .live-permission input[type="checkbox"]::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #eff5fa;
+  transition: transform 140ms ease;
+}
+
+.host-session .host-control-toggle input[type="checkbox"]:checked,
+.host-session .live-permission input[type="checkbox"]:checked {
+  background: #3198dc;
+}
+
+.host-session .host-control-toggle input[type="checkbox"]:checked::after,
+.host-session .live-permission input[type="checkbox"]:checked::after {
+  transform: translateX(14px);
+  background: #102634;
+}
+
+.host-session .host-control-toggle input[type="checkbox"]:focus-visible,
+.host-session .live-permission input[type="checkbox"]:focus-visible {
+  outline: 2px solid #93ccff;
+  outline-offset: 3px;
+}
+
+.host-session .host-exchange,
+.session-panel .exchange-content {
+  margin: 0;
+  padding: 0;
+  background: transparent;
+}
+
+.host-session .exchange-file-picker {
+  margin: 3px 0 6px;
+  padding: 8px 9px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  border: 1px solid #3f4850;
+  border-radius: 6px;
+  color: #bdc9d3;
+  font-size: 10px;
+}
+
+.exchange-file-picker > span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #dfe3e8;
+}
+
+.exchange-file-picker input[type="file"] {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  display: block;
+  color: #a9bac8;
+  background: transparent;
+  border: 0;
+  font: 10px "Segoe UI", sans-serif;
+}
+
+.exchange-file-picker input[type="file"]::file-selector-button {
+  margin-right: 7px;
+  padding: 5px 8px;
+  border: 1px solid #46515b;
+  border-radius: 4px;
+  background: #262a2f;
+  color: #dfe3e8;
+  font: inherit;
+  cursor: pointer;
+}
+
+.exchange-status,
+.exchange-disabled {
+  margin: 5px 0 0 !important;
+  color: #a9bac8;
+  font-size: 10px !important;
+  line-height: 1.4;
+}
+
+.host-session-footer {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid #3f4850;
+}
+
+.host-session-footer > p {
+  margin: 0 0 8px;
+  color: #a9bac8;
+  font-size: 10px;
+  line-height: 1.4;
+}
+
+.host-session-footer > small {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-bottom: 10px;
+  color: #a9bac8;
+  font-size: 9px;
+}
+
+.host-session button,
+.session-shell button,
+.incoming-file button {
+  min-height: 32px;
+  margin: 0;
+  padding: 7px 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border: 1px solid #3f4850;
+  border-radius: 6px;
+  background: #262a2f;
+  color: #dfe3e8;
+  font: 11px "Segoe UI", sans-serif;
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease, transform 100ms ease;
+}
+
+.host-session button:hover,
+.session-shell button:hover,
+.incoming-file button:hover {
+  border-color: #6b7b88;
+  background: #30373d;
+}
+
+.host-session button:active,
+.session-shell button:active,
+.incoming-file button:active {
+  transform: translateY(1px);
+}
+
+.host-session button:focus-visible,
+.session-shell button:focus-visible,
+.session-shell select:focus-visible,
+.incoming-file button:focus-visible {
+  outline: 2px solid #93ccff;
+  outline-offset: 2px;
+}
+
+.host-session button.session-action-danger,
+.session-shell button.session-action-danger {
+  border-color: transparent;
+  background: #f87171;
+  color: #320706;
+  font-weight: 600;
+}
+
+.host-session button.session-action-danger:hover,
+.session-shell button.session-action-danger:hover {
+  background: #fb8b8b;
+}
+
+.host-session .host-disconnect {
+  width: 100%;
+}
+
+.host-session-loading {
+  color: #a9bac8;
+  font-size: 11px;
+}
+
+.incoming-file {
+  width: min(430px, 45vw);
+  overflow: hidden;
+}
+
+.incoming-details strong {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.incoming-details strong svg {
+  flex: none;
+  color: #93ccff;
+}
+
+.incoming-warning {
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.incoming-warning svg {
+  flex: none;
+}
+
+.incoming-file button.incoming-reject {
+  border-color: #7f3039;
+  background: #52232a;
+  color: #ffdada;
+}
+
+.incoming-file button.incoming-accept {
+  border-color: transparent;
+  background: #3198dc;
+  color: #001524;
+  font-weight: 600;
+}
+
+.session-shell {
+  display: flex;
+  flex-direction: column;
+}
+
+.session-shell .session-toolbar {
+  min-height: 52px;
+  padding: 7px 14px;
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 14px;
+  border-bottom: 1px solid #31404a;
+  background: #151b20;
+}
+
+.session-identity {
+  min-width: 190px;
+  gap: 9px;
+}
+
+.session-device {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: #173c4d;
+  color: #69c5f4;
+}
+
+.session-identity strong {
+  display: block;
+  color: #f3f6f8;
+  font-size: 12px;
+}
+
+.session-identity small {
+  margin-top: 3px;
+  color: #9baab5;
+  font-size: 10px;
+}
+
+.session-permission {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 8px;
+  background: #173c4d;
+  color: #c6e8f7;
+  white-space: nowrap;
+}
+
+.session-permission i {
+  width: 6px;
+  height: 6px;
+  background: #60a5fa;
+}
+
+.session-permission:has(i) {
+  background: #173c4d;
+}
+
+.session-toolbar-actions,
+.session-tool-group {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.session-toolbar-actions {
+  justify-content: flex-end;
+  flex: 1;
+}
+
+.session-tool-group {
+  padding: 3px;
+  border: 1px solid #34414a;
+  border-radius: 7px;
+  background: #101519;
+}
+
+.session-shell .session-tool-group button {
+  min-height: 30px;
+  padding: 6px 9px;
+  border-color: transparent;
+  background: transparent;
+  color: #aebbc4;
+}
+
+.session-shell .session-tool-group button.selected {
+  border-color: #26536a;
+  background: #173c4d;
+  color: #a7e0fb;
+}
+
+.session-tool-group button span {
+  white-space: nowrap;
+}
+
+.session-quality {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #9baab5;
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.session-shell .session-quality select {
+  min-height: 31px;
+  padding: 5px 8px;
+  border-radius: 6px;
+  background: #20272d;
+  font-size: 10px;
+}
+
+.session-shell button.session-icon-button {
+  width: 32px;
+  min-width: 32px;
+  padding: 6px;
+}
+
+.session-workspace {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.session-shell .session-stage {
+  min-height: 0;
+  padding: 12px;
+  overflow: hidden;
+}
+
+.session-screen {
+  border-color: #26333b;
+  border-radius: 7px;
+}
+
+.session-screen-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 8px;
+  border: 1px solid #34434c;
+  border-radius: 20px;
+  background: #101519d9;
+}
+
+.session-shell .session-stage > p {
+  min-height: 16px;
+  margin: 5px 2px 0;
+}
+
+.session-shell .session-panel {
+  width: 300px;
+  min-width: 260px;
+  max-height: 100%;
+  padding: 0;
+  border-left: 1px solid #31404a;
+  background: #151b20;
+}
+
+.session-panel-heading {
+  padding: 16px 15px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  border-bottom: 1px solid #303b43;
+}
+
+.session-panel-heading h2 {
+  margin: 0;
+  color: #e8edf0;
+  font-size: 13px;
+}
+
+.session-panel-heading p {
+  margin: 4px 0 0;
+  color: #95a5b0;
+  font-size: 10px;
+}
+
+.session-live-badge {
+  padding: 4px 7px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  border-radius: 20px;
+  background: #14532d;
+  color: #dcfce7;
+  font-size: 9px;
+  white-space: nowrap;
+}
+
+.session-live-badge i {
+  width: 5px;
+  height: 5px;
+}
+
+.session-panel .exchange-content {
+  padding: 14px;
+}
+
+.session-panel .exchange-content > h2 {
+  margin: 0 0 12px;
+  color: #e8edf0;
+  font-size: 12px;
+}
+
+.session-panel .exchange-content > p {
+  margin: 8px 0 0;
+}
+
+.exchange-chat-history {
+  max-height: 240px;
+  overflow: auto;
+}
+
+.exchange-chat-history p {
+  margin: 0 0 7px;
+  padding: 8px 9px;
+  border: 1px solid #303b43;
+  border-radius: 7px;
+  background: #101519;
+  color: #cbd5dc;
+  overflow-wrap: anywhere;
+}
+
+.exchange-chat-compose {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.session-shell .exchange-chat-compose input {
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 9px;
+  border-radius: 6px;
+  background: #0e1317;
+  font: 11px "Segoe UI", sans-serif;
+}
+
+.session-shell .exchange-chat-compose button {
+  min-width: 34px;
+  padding: 6px;
+  border-color: transparent;
+  background: #2377a4;
+  color: white;
+}
+
+.exchange-clipboard,
+.exchange-files {
+  display: grid;
+  gap: 8px;
+}
+
+.exchange-clipboard > button,
+.exchange-clipboard-preview button,
+.exchange-save,
+.exchange-cancel {
+  justify-content: flex-start !important;
+}
+
+.exchange-clipboard-preview {
+  display: grid;
+  gap: 7px;
+}
+
+.exchange-clipboard-preview pre {
+  max-height: 150px;
+  margin: 0;
+  padding: 9px;
+  overflow: auto;
+  border: 1px solid #303b43;
+  border-radius: 6px;
+  background: #0e1317;
+  color: #cbd5dc;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.incoming-inline {
+  padding: 10px;
+  border: 1px solid #3f4850;
+  border-radius: 7px;
+}
+
+.incoming-inline p {
+  margin: 0 0 8px !important;
+}
+
+.incoming-inline button + button {
+  margin-left: 6px;
+}
+
+@media (max-width: 850px) {
+  .session-shell .session-toolbar {
+    flex-wrap: wrap;
+  }
+
+  .session-toolbar-actions {
+    width: 100%;
+    justify-content: flex-start;
+    overflow-x: auto;
+  }
+
+  .session-workspace {
+    flex-direction: column;
+  }
+
+  .session-shell .session-panel {
+    width: auto;
+    min-width: 0;
+    max-height: 38vh;
+    border-top: 1px solid #31404a;
+    border-left: 0;
+  }
+}
+
+@media (max-width: 600px) {
+  .host-session > .host-session-topbar {
+    padding: 0 8px;
+  }
+
+  .host-session-header-actions > span {
+    display: none;
+  }
+
+  .host-session-workspace {
+    padding: 10px !important;
+  }
+
+  .host-session .host-session-panel {
+    width: min(100%, 340px);
+    min-width: 0;
+  }
+
+  .incoming-file {
+    left: 5%;
+    width: 90%;
+  }
+
+  .session-shell .session-toolbar {
+    gap: 8px;
+  }
+
+  .session-identity {
+    min-width: 0;
+    flex: 1;
+  }
+
+  .session-tool-group button span,
+  .session-quality {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .host-session *,
+  .session-shell *,
+  .incoming-file * {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+.tech-shell svg {
+  display: block;
+  flex: none;
+}
+
+.tech-shell .tech-nav {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.tech-shell .tech-nav svg {
+  color: #a9bac8;
+}
+
+.tech-shell .tech-nav.selected svg {
+  color: #001524;
+}
+
+.tech-shell .tech-password button {
+  width: 36px;
+  height: 36px;
+  margin: 0 4px 0 -43px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border: 0;
+  background: transparent;
+  color: #93ccff;
+}
+
+.tech-shell .tech-card footer button,
+.tech-shell .tech-row button,
+.tech-shell .tech-drop button,
+.tech-shell .tech-server button,
+.tech-shell .settings-url button,
+.tech-shell .settings-save {
+  min-height: 38px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: 7px;
+  font-weight: 600;
+}
+
+.tech-shell .tech-primary,
+.tech-shell .settings-save {
+  box-shadow: 0 5px 16px #3198dc2e;
+}
+
+.tech-shell .tech-card,
+.tech-shell .settings-card {
+  box-shadow: 0 10px 24px #0002;
+}
+
+.tech-shell .tech-card input:focus-visible,
+.tech-shell .settings-card input:focus-visible,
+.tech-shell .settings-card select:focus-visible {
+  outline: 2px solid #3198dc;
+  outline-offset: 2px;
+}
+
+.tech-shell .tech-server h2 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tech-shell button {
+    transition-duration: 0.01ms !important;
+  }
+}
