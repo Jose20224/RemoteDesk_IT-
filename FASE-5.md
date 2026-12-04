@@ -1,3 +1,5 @@
+> Actualización: la verificación SAS está deshabilitada temporalmente. La información histórica siguiente describe el diseño anterior.
+
 # Fase 5 · Verificación y despliegue
 Las fases 3 y 4 fueron validadas por el usuario. En la fase 5, ambos participantes comparan por teléfono los seis grupos hexadecimales. Se calculan con SHA-256 sobre las huellas DTLS de oferta y respuesta en ese orden. La captura se selecciona antes, pero el emisor conecta la pista de vídeo únicamente después de la confirmación local. Ante diferencias, desconectar. El nombre escrito por el técnico no acredita identidad.
 
