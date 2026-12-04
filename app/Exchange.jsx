@@ -1,7 +1,8 @@
 import React, {useEffect, useRef, useState} from 'react';
 import {z} from 'zod';
+import {createPortal} from 'react-dom';
 
-const features = ['chat','clipboard','files'];
+const features = ['clipboard','files','chat'];
 const disabled = () => ({chat:false, clipboard:false, files:false});
 const limit = 8 * 1024 * 1024;
 const chunk = 8192;
@@ -14,7 +15,7 @@ const envelope = z.discriminatedUnion('type', [
 async function digest(bytes) {
   return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)), b=>b.toString(16).padStart(2,'0')).join('');
 }
-export default function Exchange({channel, host}) {
+export default function Exchange({channel, host, view, initialPermissions, peerName}) {
   const permissions=useRef(disabled()), transfer=useRef(null);
   const [allowed,update]=useState(disabled), [lines,log]=useState([]), [draft,edit]=useState(''), [clip,preview]=useState('');
   const [status,report]=useState(''), [offer,showOffer]=useState(null), [ready,save]=useState(null);
@@ -24,6 +25,11 @@ export default function Exchange({channel, host}) {
   function apply(p){permissions.current=p;update(p);if(!p.files)reset();if(!p.clipboard)preview('');if(!p.chat)log([])}
   useEffect(()=>{
     channel.binaryType='arraybuffer';
+    if(host && initialPermissions){
+      const p={chat:!!initialPermissions.chat,clipboard:!!initialPermissions.clipboard,files:!!initialPermissions.files};
+      apply(p);
+      if(channel.readyState==='open')send({type:'permissions',...p});
+    }
     let count=0, since=performance.now();
     async function receive({data}){
       if(performance.now()-since>1000){count=0;since=performance.now()}
@@ -68,9 +74,10 @@ export default function Exchange({channel, host}) {
     const t={file,size:file.size,offset:0};transfer.current=t;save(null);
     try{const hash=await digest(await file.arrayBuffer());if(transfer.current===t){send({type:'offer',name:file.name.slice(0,200),size:file.size,hash});report('Esperando aceptación')}}catch{cancel()}
   }
-  return <section><h2>Intercambio de sesión</h2>{host&&features.map((key,i)=><label key={key}><input type="checkbox" checked={allowed[key]} onChange={e=>{const p={...allowed,[key]:e.target.checked};apply(p);send({type:'permissions',...p})}}/>{['Chat','Portapapeles','Archivos'][i]}</label>)}
-  {allowed.chat&&<><p>{lines.map((line,i)=><React.Fragment key={i}>{line}<br/></React.Fragment>)}</p><input aria-label="Mensaje" maxLength={4000} value={draft} onChange={e=>edit(e.target.value)}/><button onClick={()=>{if(draft.trim()){send({type:'chat',text:draft});log(old=>[...old.slice(-99),'Tú: '+draft]);edit('')}}}>Enviar mensaje</button></>}
-  {allowed.clipboard&&<><button onClick={async()=>{try{const text=await navigator.clipboard.readText();if(text.length>4000){report('Máximo 4000 caracteres');return}if(permissions.current.clipboard)send({type:'clipboard',text})}catch{report('No se pudo leer el portapapeles')}}}>Compartir texto copiado</button>{clip&&<><pre>{clip}</pre><button onClick={()=>navigator.clipboard.writeText(clip).catch(()=>report('No se pudo copiar'))}>Copiar texto recibido</button></>}</>}
-  {allowed.files&&<><label>Enviar archivo<input type="file" onChange={e=>{choose(e.target.files[0]);e.target.value=''}}/></label>{offer&&<p>{offer} · {transfer.current?.size} bytes. Acepta solo archivos esperados. Los ejecutables pueden modificar tu equipo. <button onClick={()=>{const t=transfer.current;if(!t||!permissions.current.files)return;t.bytes=new Uint8Array(t.size);t.accepted=true;showOffer(null);send({type:'next'})}}>Aceptar archivo</button></p>}{transfer.current&&<button onClick={cancel}>Cancelar transferencia</button>}{ready&&<button onClick={()=>{const url=URL.createObjectURL(ready.blob);const a=document.createElement('a');a.href=url;a.download='recibido-'+ready.name;a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);save(null)}}>Guardar {ready.name}</button>}</>}
+  return <section className={host?'host-exchange':''}>{!host&&<h2>Intercambio de sesión</h2>}{host&&features.map((key,i)=><label className="live-permission" key={key}><span><span aria-hidden="true">{['▣','▧','▤'][i]}</span> &nbsp; {['Portapapeles','Archivos','Chat'][i]}</span><input type="checkbox" checked={allowed[key]} onChange={e=>{const p={...allowed,[key]:e.target.checked};apply(p);send({type:'permissions',...p})}}/></label>)}
+  {allowed.chat&&<div hidden={!!view&&view!=='chat'}><p>{lines.map((line,i)=><React.Fragment key={i}>{line}<br/></React.Fragment>)}</p><input aria-label="Mensaje" maxLength={4000} value={draft} onChange={e=>edit(e.target.value)}/><button onClick={()=>{if(draft.trim()){send({type:'chat',text:draft});log(old=>[...old.slice(-99),'Tú: '+draft]);edit('')}}}>Enviar mensaje</button></div>}
+  {allowed.clipboard&&<div hidden={!!view&&view!=='clipboard'}><button onClick={async()=>{try{const text=await navigator.clipboard.readText();if(text.length>4000){report('Máximo 4000 caracteres');return}if(permissions.current.clipboard)send({type:'clipboard',text})}catch{report('No se pudo leer el portapapeles')}}}>Compartir texto copiado</button>{clip&&<><pre>{clip}</pre><button onClick={()=>navigator.clipboard.writeText(clip).catch(()=>report('No se pudo copiar'))}>Copiar texto recibido</button></>}</div>}
+  {allowed.files&&<div hidden={!!view&&view!=='files'}><label>Enviar archivo<input type="file" onChange={e=>{choose(e.target.files[0]);e.target.value=''}}/></label>{offer&&(host?createPortal(<div className="incoming-file" role="dialog" aria-modal="true" aria-labelledby="incoming-title"><header><span className="incoming-icon">⇩</span><div><h2 id="incoming-title">Confirmar archivo entrante</h2><p>{peerName||'El técnico'} desea enviarte un archivo.</p></div></header><div className="incoming-body"><div className="incoming-details"><strong>▣ &nbsp; {offer}</strong><span>{(transfer.current?.size/1024/1024).toFixed(2)} MB</span></div><p className="incoming-warning">⚠ Acepta únicamente archivos que el técnico te haya confirmado. Los archivos ejecutables pueden modificar tu sistema.</p></div><footer><button className="incoming-reject" onClick={cancel}>Rechazar</button><button className="incoming-accept" onClick={()=>{const t=transfer.current;if(!t||!permissions.current.files)return;t.bytes=new Uint8Array(t.size);t.accepted=true;showOffer(null);send({type:'next'})}}>Aceptar archivo</button></footer></div>,document.body):<p>{offer} · {transfer.current?.size} bytes. Acepta solo archivos esperados. <button onClick={cancel}>Rechazar</button><button onClick={()=>{const t=transfer.current;if(!t||!permissions.current.files)return;t.bytes=new Uint8Array(t.size);t.accepted=true;showOffer(null);send({type:'next'})}}>Aceptar archivo</button></p>)}{transfer.current&&<button onClick={cancel}>Cancelar transferencia</button>}{ready&&<button onClick={()=>{const url=URL.createObjectURL(ready.blob);const a=document.createElement('a');a.href=url;a.download='recibido-'+ready.name;a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);save(null)}}>Guardar {ready.name}</button>}</div>}
+  {view&&!allowed[view]&&<p>El anfitrión aún no ha habilitado esta función.</p>}
   <p role="status">{status}</p></section>
 }

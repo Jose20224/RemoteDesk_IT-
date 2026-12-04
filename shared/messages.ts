@@ -3,6 +3,7 @@ const id = z.string().regex(/^\d{9}$/);
 const secret = z.string().regex(/^\d{6}$/);
 export const message = z.discriminatedUnion("type", [
  z.object({type:z.literal("register")}).strict(),
+ z.object({type:z.literal("heartbeat")}).strict(),
  z.object({type:z.literal("connect"), id, password:secret, name:z.string().trim().min(1).max(64)}).strict(),
  z.object({type:z.literal("approve"), requestId:z.string().uuid(), accept:z.boolean()}).strict(),
  z.object({type:z.literal("signal"), payload:z.discriminatedUnion("kind", [

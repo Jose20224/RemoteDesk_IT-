@@ -16,7 +16,9 @@ export function connectControl(peer, host, current, changed){
   if(host)attach(peer.createDataChannel('control-v1'));
   return {
     attach, revoke, close(){live=false;revoke();channel?.close()},
-    async grant(){const attempt=++revision;if(!host||channel?.readyState!=='open')return;
+    async grant(){const attempt=++revision;if(!host||!channel)return;
+      if(channel.readyState==='connecting')await new Promise(resolve=>{channel.addEventListener('open',resolve,{once:true});channel.addEventListener('close',resolve,{once:true})});
+      if(!live||!current()||revision!==attempt||channel.readyState!=='open')return;
       const value=await window.deskControl.grant();
       if(!live||!current()||revision!==attempt||!value||channel.readyState!=='open')return;
       token=value;channel.send('on');changed(true);

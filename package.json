@@ -10,7 +10,9 @@
     "app:build": "vite build --config app/vite.config.mjs",
     "app": "npm run app:build && electron app/main.cjs",
     "test:driver": "node tests/driver-check.cjs",
-    "installer": "npm run app:build && electron-builder --win nsis --x64 --publish never"
+    "installer": "npm run app:build && electron-builder --win nsis --x64 --publish never",
+    "app:technician": "npm run app:build && node app/launch-technician.cjs",
+    "app:host": "npm run app:build && node app/launch-host.cjs"
   },
   "dependencies": {
     "@jitsi/robotjs": "^0.6.24",

@@ -16,6 +16,6 @@ app.whenReady().then(()=>{
   callback(result.response<sources.length?{video:sources[result.response]}:{});
  });
  globalShortcut.register('CommandOrControl+Shift+Escape',()=>{control.revoke();win.webContents.executeJavaScript("window.dispatchEvent(new Event('remotedesk-stop'))").catch(()=>{})});
- win.loadFile(path.join(__dirname,'dist','index.html'));
+ win.loadFile(path.join(__dirname,'dist','index.html'), ['technician','host'].includes(process.env.REMOTEDESK_ROLE) ? {query:{role:process.env.REMOTEDESK_ROLE}} : {});
 });
 app.on('window-all-closed',()=>app.quit());app.on('will-quit',()=>globalShortcut.unregisterAll());
