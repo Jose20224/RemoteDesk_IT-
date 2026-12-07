@@ -2,7 +2,7 @@ const {app,BrowserWindow,desktopCapturer,dialog,session,globalShortcut}=require(
 const {autoUpdater}=require('electron-updater');
 const path=require('path');
 app.whenReady().then(()=>{
- const win=new BrowserWindow({width:1050,height:760,alwaysOnTop:true,webPreferences:{preload:path.join(__dirname,"preload.cjs"),contextIsolation:true,nodeIntegration:false,sandbox:true}});
+ const win=new BrowserWindow({width:1050,height:760,webPreferences:{preload:path.join(__dirname,"preload.cjs"),contextIsolation:true,nodeIntegration:false,sandbox:true}});
  const control=require("./control.cjs").bindControl(win);
  win.setMenuBarVisibility(false);
  win.webContents.setWindowOpenHandler(()=>({action:'deny'}));

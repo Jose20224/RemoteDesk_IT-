@@ -24,6 +24,15 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Download Electron runtime
+        run: npx install-electron --no
+
+      - name: Verify Electron runtime
+        run: |
+          if (!(Test-Path 'node_modules/electron/dist')) {
+            throw 'Electron runtime was not downloaded to node_modules/electron/dist'
+          }
+
       - name: Test
         run: npm test
 
