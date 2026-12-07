@@ -12,7 +12,7 @@
     "test:driver": "node tests/driver-check.cjs",
     "installer": "npm run app:build && electron-builder --win nsis --x64 --publish never",
     "installer:host": "npm run app:build && electron-builder --win nsis --x64 --publish never --config.appId=it.remotedesk.host --config.productName=\"RemoteDesk IT Asociado\" --config.win.icon=assets/remotedesk3.ico --config.extraMetadata.main=app/entry-host.cjs --config.publish.channel=asociado --config.directories.output=release\\asociado",
-    "installer:technician": "npm run app:build && electron-builder --win nsis --x64 --publish never --config.appId=it.remotedesk.technician --config.productName=\"RemoteDesk IT Tecnico\" --config.win.icon=assets/remotedesk.ico --config.extraMetadata.main=app/entry-technician.cjs --config.publish.channel=tecnico --config.directories.output=release\\tecnico",
+    "installer:technician": "npm run app:build && electron-builder --win nsis --x64 --publish never --config.appId=it.remotedesk.technician --config.productName=\"RemoteDesk IT Tecnico\" --config.win.icon=assets/remotedesk3.ico --config.extraMetadata.main=app/entry-technician.cjs --config.publish.channel=tecnico --config.directories.output=release\\tecnico",
     "app:technician": "npm run app:build && node app/launch-technician.cjs",
     "app:host": "npm run app:build && node app/launch-host.cjs"
   },
@@ -53,13 +53,19 @@
       "app/*.cjs",
       "package.json"
     ],
+    "extraResources": [
+      {
+        "from": "assets/remotedesk3.ico",
+        "to": "remotedesk3.ico"
+      }
+    ],
     "asarUnpack": [
       "node_modules/@jitsi/robotjs/**/*"
     ],
     "npmRebuild": false,
     "electronDist": "node_modules/electron/dist",
     "win": {
-      "icon": "assets/remotedesk.ico",
+      "icon": "assets/remotedesk3.ico",
       "signExecutable": false
     },
     "nsis": {
