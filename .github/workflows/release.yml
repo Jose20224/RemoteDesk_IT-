@@ -1,0 +1,92 @@
+name: Build and publish Windows updates
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Test
+        run: npm test
+
+      - name: Validate release version
+        id: release
+        shell: bash
+        run: |
+          package_version="$(node -p "require('./package.json').version")"
+          tag_version="${GITHUB_REF_NAME#v}"
+          if [[ ! "$package_version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::La versión de package.json debe usar el formato estable X.Y.Z."
+            exit 1
+          fi
+          if [[ "$tag_version" != "$package_version" ]]; then
+            echo "::error::La etiqueta debe coincidir con package.json: v${package_version}"
+            exit 1
+          fi
+          echo "version=${package_version}" >> "$GITHUB_OUTPUT"
+
+      - name: Build associated installer
+        run: npm run installer:host -- --config.extraMetadata.version=${{ steps.release.outputs.version }}-asociado.0
+
+      - name: Build technician installer
+        run: npm run installer:technician -- --config.extraMetadata.version=${{ steps.release.outputs.version }}-tecnico.0
+
+      - name: Validate update artifacts
+        shell: bash
+        run: |
+          test -f release/asociado/asociado.yml
+          test -f release/tecnico/tecnico.yml
+          compgen -G 'release/asociado/*.exe' >/dev/null
+          compgen -G 'release/asociado/*.blockmap' >/dev/null
+          compgen -G 'release/tecnico/*.exe' >/dev/null
+          compgen -G 'release/tecnico/*.blockmap' >/dev/null
+
+      - name: Publish associated release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ steps.release.outputs.version }}
+        run: |
+          gh release create "v${VERSION}-asociado.0" \
+            release/asociado/*.exe \
+            release/asociado/*.blockmap \
+            release/asociado/asociado.yml \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "RemoteDesk IT Asociado ${VERSION}" \
+            --notes "Instalador y actualización automática del asociado." \
+            --prerelease \
+            --target "$GITHUB_SHA"
+
+      - name: Publish technician release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ steps.release.outputs.version }}
+        run: |
+          gh release create "v${VERSION}-tecnico.0" \
+            release/tecnico/*.exe \
+            release/tecnico/*.blockmap \
+            release/tecnico/tecnico.yml \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "RemoteDesk IT Técnico ${VERSION}" \
+            --notes "Instalador y actualización automática del técnico." \
+            --prerelease \
+            --target "$GITHUB_SHA"

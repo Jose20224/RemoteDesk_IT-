@@ -5,7 +5,7 @@ import Icon from './Icon.jsx';
 
 const features = ['clipboard','files','chat'];
 const disabled = () => ({chat:false, clipboard:false, files:false});
-const limit = 8 * 1024 * 1024;
+const limit = 20 * 1024 * 1024;
 const chunk = 8192;
 const envelope = z.discriminatedUnion('type', [
   z.object({type:z.literal('permissions'), chat:z.boolean(), clipboard:z.boolean(), files:z.boolean()}).strict(),
@@ -50,7 +50,16 @@ export default function Exchange({channel, host, view, initialPermissions, peerN
       const m=envelope.parse(JSON.parse(data));
       if(m.type==='permissions'){if(!host)apply({chat:m.chat,clipboard:m.clipboard,files:m.files});return}
       if(m.type==='chat'&&p.chat){if(host)onHostEvent?.('Mensaje recibido por chat');log(old=>[...old.slice(-99),'Otra persona: '+m.text]);return}
-      if(m.type==='clipboard'&&p.clipboard){if(host)onHostEvent?.('Texto recibido por portapapeles');preview(m.text);return}
+      if(m.type==='clipboard'&&p.clipboard){
+        if(!m.text.length){if(host)report('El texto recibido está vacío; no se modificó el portapapeles');return}
+        preview(m.text);
+        if(host){
+          onHostEvent?.('Texto recibido por portapapeles');
+          try{await navigator.clipboard.writeText(m.text);report('Texto copiado al portapapeles. Usa Ctrl+V con el control remoto habilitado')}
+          catch{report('El texto llegó, pero no se pudo copiar automáticamente. Abre las herramientas de sesión y pulsa “Copiar texto recibido”.')}
+        }
+        return;
+      }
       if(!p.files)return;
       if(m.type==='cancel'){reset();report('Transferencia cancelada');return}
       if(m.type==='offer'){
@@ -71,7 +80,7 @@ export default function Exchange({channel, host, view, initialPermissions, peerN
   },[channel,host]);
   async function choose(file){
     if(!file||transfer.current||!permissions.current.files)return;
-    if(!file.size||file.size>limit){report('Elige un archivo de hasta 8 MiB con contenido');return}
+    if(!file.size||file.size>limit){report('Elige un archivo de hasta 20 MiB con contenido');return}
     const t={file,size:file.size,offset:0};transfer.current=t;save(null);
     try{const hash=await digest(await file.arrayBuffer());if(transfer.current===t){send({type:'offer',name:file.name.slice(0,200),size:file.size,hash});report('Esperando aceptación')}}catch{cancel()}
   }
@@ -82,7 +91,7 @@ export default function Exchange({channel, host, view, initialPermissions, peerN
     {!host&&<h2>Intercambio de sesión</h2>}
     {host&&features.map((key,i)=><label className="live-permission" key={key}><span><Icon name={['clipboard','file','chat'][i]}/>{['Portapapeles','Archivos','Chat'][i]}</span><input type="checkbox" checked={allowed[key]} onChange={e=>{const p={...allowed,[key]:e.target.checked};apply(p);onHostEvent?.(`${['Portapapeles','Transferencia de archivos','Chat de soporte'][i]} ${p[key]?'habilitado':'deshabilitado'}`);send({type:'permissions',...p})}}/></label>)}
     {showActions&&allowed.chat&&<div className="exchange-chat" hidden={!!view&&view!=='chat'}><div className="exchange-chat-history" role="log" aria-live="polite">{lines.map((line,i)=><p key={i}>{line}</p>)}</div><form className="exchange-chat-compose" onSubmit={e=>{e.preventDefault();if(draft.trim()){send({type:'chat',text:draft});if(host)onHostEvent?.('Mensaje enviado por chat');log(old=>[...old.slice(-99),'Tú: '+draft]);edit('')}}}><input aria-label="Mensaje" placeholder="Escribe un mensaje…" maxLength={4000} value={draft} onChange={e=>edit(e.target.value)}/><button type="submit" aria-label="Enviar mensaje" title="Enviar mensaje"><Icon name="send"/></button></form></div>}
-    {showActions&&allowed.clipboard&&<div className="exchange-clipboard" hidden={!!view&&view!=='clipboard'}><button type="button" onClick={async()=>{try{const text=await navigator.clipboard.readText();if(text.length>4000){report('Máximo 4000 caracteres');return}if(permissions.current.clipboard){send({type:'clipboard',text});if(host)onHostEvent?.('Texto compartido por portapapeles')}}catch{report('No se pudo leer el portapapeles')}}}><Icon name="clipboard"/>Compartir texto copiado</button>{clip&&<div className="exchange-clipboard-preview"><pre>{clip}</pre><button type="button" onClick={()=>navigator.clipboard.writeText(clip).catch(()=>report('No se pudo copiar'))}><Icon name="check"/>Copiar texto recibido</button></div>}</div>}
+    {showActions&&allowed.clipboard&&<div className="exchange-clipboard" hidden={!!view&&view!=='clipboard'}><button type="button" onClick={async()=>{try{const text=await navigator.clipboard.readText();if(!text.length){report('El portapapeles no contiene texto');return}if(text.length>4000){report('Máximo 4000 caracteres');return}if(permissions.current.clipboard){send({type:'clipboard',text});if(host)onHostEvent?.('Texto compartido por portapapeles')}}catch{report('No se pudo leer el portapapeles')}}}><Icon name="clipboard"/>Compartir texto copiado</button>{clip&&<div className="exchange-clipboard-preview"><pre>{clip}</pre><button type="button" onClick={()=>navigator.clipboard.writeText(clip).catch(()=>report('No se pudo copiar'))}><Icon name="check"/>Copiar texto recibido</button></div>}</div>}
     {showActions&&allowed.files&&<div className="exchange-files" hidden={!!view&&view!=='files'}><label className="exchange-file-picker"><span><Icon name="upload"/> Enviar archivo</span><input type="file" onChange={e=>{choose(e.target.files[0]);e.target.value=''}}/></label>{offer&&!host&&<div className="incoming-inline"><p>{offer} · {transfer.current?.size} bytes. Acepta solo archivos esperados.</p><button onClick={cancel}>Rechazar</button><button onClick={()=>{const t=transfer.current;if(!t||!permissions.current.files)return;t.bytes=new Uint8Array(t.size);t.accepted=true;showOffer(null);send({type:'next'})}}>Aceptar archivo</button></div>}{transfer.current?.file&&<button className="exchange-cancel" onClick={cancel}><Icon name="disconnect"/>Cancelar transferencia</button>}{ready&&!host&&<button className="exchange-save" onClick={saveReceived}><Icon name="download"/>Guardar {ready.name}</button>}</div>}
     {host&&transfer.current?.file&&<button className="exchange-cancel host-transfer-cancel" onClick={cancel}><Icon name="disconnect"/>Cancelar transferencia</button>}
     {host&&ready&&<button className="exchange-save host-transfer-save" onClick={saveReceived}><Icon name="download"/>Guardar {ready.name}</button>}

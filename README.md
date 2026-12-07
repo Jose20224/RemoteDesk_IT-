@@ -11,6 +11,16 @@ Cliente de asistencia remota para Windows x64 con consentimiento por sesión. El
 ## Desarrollo y pruebas
 npm run app abre el cliente desde fuentes. npm test comprueba señalización y permisos. npm run test:driver verifica la carga del módulo nativo. npm run installer genera el instalador x64.
 
+## Actualizaciones automáticas
+Las aplicaciones Windows comprueban GitHub Releases al iniciar, descargan las actualizaciones en segundo plano y las instalan al cerrar la aplicación. El asociado y el técnico usan canales separados. Las versiones existentes anteriores a la primera release con actualizador deben instalar esa versión manualmente una vez; las siguientes se actualizan automáticamente.
+
+Para publicar una versión:
+1. Actualizar `version` en `package.json` (por ejemplo, `0.2.9`), confirmar y subir los cambios a GitHub.
+2. Crear y subir la etiqueta que coincida exactamente con la versión: `git tag v0.2.9` y `git push origin v0.2.9`.
+3. En GitHub, revisar la ejecución de **Actions → Build and publish Windows updates**. El flujo crea releases prerelease separados para asociado y técnico; no subir manualmente etiquetas con los sufijos `-asociado.0` o `-tecnico.0`.
+
+El workflow usa el `GITHUB_TOKEN` integrado y necesita permiso de escritura de contenidos para crear releases. Si falla por permisos, revisar **Settings → Actions → General → Workflow permissions** y permitir escritura. No se requiere crear un token personal ni agregar secretos.
+
 ## Documentación
 - FASE-1.md: señalización.
 - FASE-2.md: pantalla compartida.
@@ -19,4 +29,4 @@ npm run app abre el cliente desde fuentes. npm test comprueba señalización y p
 - FASE-5.md: verificación, TLS y despliegue.
 - FASE-6.md: empaquetado y coturn opcional.
 
-Para la compilación actual, extraer release/RemoteDesk-IT-0.1.0-win-x64.zip completo y abrir RemoteDesk IT.exe. El instalador NSIS queda pendiente.
+Los instaladores NSIS separados para asociado y técnico se generan mediante GitHub Actions al subir una etiqueta de versión; consulta la sección de actualizaciones automáticas.

@@ -1,6 +1,6 @@
 {
   "name": "remotedesk-it",
-  "version": "0.2.7",
+  "version": "0.2.8",
   "private": true,
   "type": "module",
   "scripts": {
@@ -11,8 +11,8 @@
     "app": "npm run app:build && electron app/main.cjs",
     "test:driver": "node tests/driver-check.cjs",
     "installer": "npm run app:build && electron-builder --win nsis --x64 --publish never",
-    "installer:host": "npm run app:build && electron-builder --win nsis --x64 --publish never --config.appId=it.remotedesk.host --config.productName=\"RemoteDesk IT Asociado\" --config.win.icon=assets/remotedesk3.ico --config.extraMetadata.main=app/entry-host.cjs --config.directories.output=release\\asociado",
-    "installer:technician": "npm run app:build && electron-builder --win nsis --x64 --publish never --config.appId=it.remotedesk.technician --config.productName=\"RemoteDesk IT Tecnico\" --config.win.icon=assets/remotedesk.ico --config.extraMetadata.main=app/entry-technician.cjs",
+    "installer:host": "npm run app:build && electron-builder --win nsis --x64 --publish never --config.appId=it.remotedesk.host --config.productName=\"RemoteDesk IT Asociado\" --config.win.icon=assets/remotedesk3.ico --config.extraMetadata.main=app/entry-host.cjs --config.publish.channel=asociado --config.directories.output=release\\asociado",
+    "installer:technician": "npm run app:build && electron-builder --win nsis --x64 --publish never --config.appId=it.remotedesk.technician --config.productName=\"RemoteDesk IT Tecnico\" --config.win.icon=assets/remotedesk.ico --config.extraMetadata.main=app/entry-technician.cjs --config.publish.channel=tecnico --config.directories.output=release\\tecnico",
     "app:technician": "npm run app:build && node app/launch-technician.cjs",
     "app:host": "npm run app:build && node app/launch-host.cjs"
   },
@@ -20,6 +20,7 @@
     "@jitsi/robotjs": "^0.6.24",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "electron-updater": "^6.8.11",
     "ws": "^8.18.0",
     "zod": "^4.6.7"
   },
@@ -39,6 +40,11 @@
   "build": {
     "appId": "it.remotedesk.client",
     "productName": "RemoteDesk IT",
+    "publish": {
+      "provider": "github",
+      "owner": "Jose20224",
+      "repo": "RemoteDesk_IT-"
+    },
     "directories": {
       "output": "release"
     },

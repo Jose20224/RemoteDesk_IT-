@@ -25,7 +25,7 @@ export default function HostHome({status,credentials,request,approve,reject,reco
   const [selectedLevel,setSelectedLevel]=useState('view');
   const effectiveTheme=theme==='system'?(window.matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'):theme;
   const online=!!credentials;
-  const [permissions,setPermissions]=useState({control:false,clipboard:false,files:false,chat:false});
+  const [permissions,setPermissions]=useState({control:false,clipboard:false,files:false,chat:true});
 
   useEffect(()=>{
     let entries=loadHostHistory(localStorage);
@@ -47,7 +47,7 @@ export default function HostHome({status,credentials,request,approve,reject,reco
       setPage('help');
       setQrPanel(false);
       setSelectedLevel('view');
-      setPermissions({control:false,clipboard:false,files:false,chat:false});
+      setPermissions({control:false,clipboard:false,files:false,chat:true});
       localStorage.setItem('hostPendingRequestId',request.requestId);
       setHistory(recordHostRequest(localStorage,request));
     }
@@ -71,7 +71,7 @@ export default function HostHome({status,credentials,request,approve,reject,reco
 
   const setLevel=level=>{
     setSelectedLevel(level);
-    setPermissions({control:level!=='view',clipboard:level==='full',files:level==='full',chat:false});
+    setPermissions({control:level!=='view',clipboard:level==='full',files:level==='full',chat:true});
   };
   const setPermission=(key,value)=>{
     setSelectedLevel(null);
@@ -309,7 +309,7 @@ export default function HostHome({status,credentials,request,approve,reject,reco
               <span className="host-permission-switch" aria-hidden="true"/>
             </label>)}
           </div>
-          <p className="host-approval-note">Podrás cambiar estos permisos o desconectar en cualquier momento.</p>
+          <p className="host-approval-note">Chat aparece activado por defecto; puedes desmarcarlo. Podrás cambiar estos permisos o desconectar en cualquier momento.</p>
           <footer className="host-approval-actions"><button type="button" className="host-reject" onClick={rejectRequest}><Icon name="disconnect"/>Rechazar</button><button type="button" className="host-accept" onClick={approveRequest}><Icon name="check"/>Elegir pantalla y aceptar</button></footer>
         </section>
       </div>}

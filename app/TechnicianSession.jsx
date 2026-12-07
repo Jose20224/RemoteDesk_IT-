@@ -1,4 +1,4 @@
-import React,{useState} from 'react';
+import React,{useEffect,useState} from 'react';
 import Exchange from './Exchange.jsx';
 import Icon from './Icon.jsx';
 import {pointer} from './control-view.js';
@@ -6,10 +6,22 @@ import './session.css';
 
 export default function TechnicianSession({id,controlled,quality,onQuality,channel,video,ctrl,lastMove,stop,status}){
   const [view,setView]=useState('files');
+  const [elapsed,setElapsed]=useState(0);
   const tools=[['files','file','Archivos'],['clipboard','clipboard','Portapapeles'],['chat','chat','Chat']];
-  return <div className="session-shell">
+  const hours=Math.floor(elapsed/3600);
+  const duration=hours
+    ?`${String(hours).padStart(2,'0')}:${String(Math.floor(elapsed/60)%60).padStart(2,'0')}:${String(elapsed%60).padStart(2,'0')}`
+    :`${String(Math.floor(elapsed/60)).padStart(2,'0')}:${String(elapsed%60).padStart(2,'0')}`;
+  const panelTitle={files:'Archivos',clipboard:'Portapapeles',chat:'Chat'}[view];
+  const panelDescription={files:'Intercambia archivos con el asociado',clipboard:'Comparte texto durante la sesión',chat:'Mensajes de esta sesión'}[view];
+  useEffect(()=>{
+    const startedAt=performance.now();
+    const timer=setInterval(()=>setElapsed(Math.floor((performance.now()-startedAt)/1000)),1000);
+    return ()=>clearInterval(timer);
+  },[]);
+  return <div className="session-shell technician-session">
     <header className="session-toolbar">
-      <div className="session-identity"><span className="session-device"><Icon name="monitor" size={18}/></span><div><strong>Equipo remoto</strong><small>ID {id}</small></div><span className="session-permission"><i/> {controlled?'Control habilitado':'Solo vista'}</span></div>
+      <div className="session-identity"><span className="session-device"><Icon name="monitor" size={18}/></span><div><strong>Equipo remoto</strong><small>ID {id}</small></div><span className="session-permission"><i/> {controlled?'Control habilitado':'Solo vista'}</span><span className="session-duration" aria-label="Duración de la sesión"><Icon name="clock" size={13}/>{duration}</span></div>
       <nav aria-label="Herramientas de sesión" className="session-toolbar-actions">
         <div className="session-tool-group">{tools.map(([key,icon,label])=><button key={key} type="button" className={view===key?'selected':''} aria-pressed={view===key} onClick={()=>setView(key)}><Icon name={icon}/><span>{label}</span></button>)}</div>
         <label className="session-quality">Calidad <select aria-label="Calidad de imagen" value={quality} onChange={e=>onQuality(e.target.value)}><option value="low">Baja</option><option value="normal">Normal</option><option value="high">Alta</option></select></label>
@@ -29,7 +41,7 @@ export default function TechnicianSession({id,controlled,quality,onQuality,chann
           <span className="session-screen-label"><Icon name="shield" size={13}/> Conexión cifrada</span>
         </div><p role="status">{status}</p>
       </main>
-      <aside className="session-panel"><div className="session-panel-heading"><div><h2>Herramientas</h2><p>Intercambio durante la sesión</p></div><span className="session-live-badge"><i/> En vivo</span></div>
+      <aside className="session-panel"><div className="session-panel-heading"><div><h2>{panelTitle}</h2><p>{panelDescription}</p></div><span className="session-live-badge"><i/> En vivo</span></div>
         {channel?<Exchange channel={channel} host={false} view={view}/>:<p>Esperando al canal de intercambio…</p>}
       </aside>
     </div>

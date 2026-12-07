@@ -1,4 +1,5 @@
 const {app,BrowserWindow,desktopCapturer,dialog,session,globalShortcut}=require('electron');
+const {autoUpdater}=require('electron-updater');
 const path=require('path');
 app.whenReady().then(()=>{
  const win=new BrowserWindow({width:1050,height:760,alwaysOnTop:true,webPreferences:{preload:path.join(__dirname,"preload.cjs"),contextIsolation:true,nodeIntegration:false,sandbox:true}});
@@ -17,5 +18,14 @@ app.whenReady().then(()=>{
  });
  globalShortcut.register('CommandOrControl+Shift+Escape',()=>{control.revoke();win.webContents.executeJavaScript("window.dispatchEvent(new Event('remotedesk-stop'))").catch(()=>{})});
  win.loadFile(path.join(__dirname,'dist','index.html'), ['technician','host'].includes(process.env.REMOTEDESK_ROLE) ? {query:{role:process.env.REMOTEDESK_ROLE}} : {});
+ const channel={host:'asociado',technician:'tecnico'}[process.env.REMOTEDESK_ROLE];
+ if(app.isPackaged&&channel){
+  autoUpdater.channel=channel;
+  autoUpdater.allowPrerelease=true;
+  autoUpdater.autoDownload=true;
+  autoUpdater.autoInstallOnAppQuit=true;
+  autoUpdater.on('error',error=>console.error('Error al buscar actualizaciones:',error));
+  autoUpdater.checkForUpdatesAndNotify().catch(error=>console.error('No se pudo iniciar la búsqueda de actualizaciones:',error));
+ }
 });
 app.on('window-all-closed',()=>app.quit());app.on('will-quit',()=>globalShortcut.unregisterAll());
