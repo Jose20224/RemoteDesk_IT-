@@ -10,7 +10,7 @@ import {
 } from '../shared/host-history.js';
 import './host.css';
 
-export default function HostHome({status,credentials,request,approve,reject,reconnect,regenerate,serverUrl}){
+export default function HostHome({appVersion,status,credentials,request,approve,reject,reconnect,regenerate,serverUrl}){
   const [qrPanel,setQrPanel]=useState(false);
   const [page,setPage]=useState('help');
   const [theme,setTheme]=useState(()=>localStorage.hostTheme||'dark');
@@ -23,6 +23,7 @@ export default function HostHome({status,credentials,request,approve,reject,reco
   const [feedback,setFeedback]=useState('');
   const [folderFeedback,setFolderFeedback]=useState('');
   const [selectedLevel,setSelectedLevel]=useState('view');
+  const [controlMode,setControlMode]=useState('partial');
   const effectiveTheme=theme==='system'?(window.matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'):theme;
   const online=!!credentials;
   const [permissions,setPermissions]=useState({control:false,clipboard:false,files:false,chat:true});
@@ -47,6 +48,7 @@ export default function HostHome({status,credentials,request,approve,reject,reco
       setPage('help');
       setQrPanel(false);
       setSelectedLevel('view');
+      setControlMode('partial');
       setPermissions({control:false,clipboard:false,files:false,chat:true});
       localStorage.setItem('hostPendingRequestId',request.requestId);
       setHistory(recordHostRequest(localStorage,request));
@@ -71,6 +73,7 @@ export default function HostHome({status,credentials,request,approve,reject,reco
 
   const setLevel=level=>{
     setSelectedLevel(level);
+    setControlMode(level==='full'?'full':'partial');
     setPermissions({control:level!=='view',clipboard:level==='full',files:level==='full',chat:true});
   };
   const setPermission=(key,value)=>{
@@ -107,7 +110,7 @@ export default function HostHome({status,credentials,request,approve,reject,reco
     if(!request)return;
     localStorage.setItem('hostActiveRequestId',request.requestId);
     localStorage.removeItem('hostPendingRequestId');
-    approve(permissions);
+    approve(permissions,controlMode);
   };
   const filteredHistory=history.filter(entry=>{
     const search=historySearch.trim().toLocaleLowerCase();
@@ -141,6 +144,7 @@ export default function HostHome({status,credentials,request,approve,reject,reco
       </div>
       <div className="host-sidebar-footer">
         <div className="host-device-summary"><Icon name="monitor" size={15}/><div><strong>Este equipo</strong><small>Asociado</small></div></div>
+        {appVersion&&<small className="host-app-version">Versión v{appVersion}</small>}
         <button className="host-theme-quick" type="button" onClick={toggleTheme}><Icon name={effectiveTheme==='dark'?'sun':'moon'} size={14}/>{effectiveTheme==='dark'?'Cambiar a modo claro':'Cambiar a modo oscuro'}</button>
       </div>
     </aside>
@@ -288,8 +292,8 @@ export default function HostHome({status,credentials,request,approve,reject,reco
           <div className="host-approval-levels" role="group" aria-label="Nivel de permiso">
             {[
               ['view','eye','Solo vista','Puede ver tu pantalla, sin control.'],
-              ['partial','keyboard','Control parcial','Puede usar el mouse y teclado.'],
-              ['full','shield','Control total','Incluye portapapeles y archivos.']
+              ['partial','keyboard','Control parcial','Usa mouse y teclado; cambiar de pantalla requiere tu aprobación.'],
+              ['full','shield','Control total','Incluye archivos y portapapeles; puede cambiar de pantalla sin otra confirmación.']
             ].map(([key,icon,label,description])=><button type="button" aria-pressed={selectedLevel===key} className={`host-approval-level ${selectedLevel===key?'selected':''}`} key={key} onClick={()=>setLevel(key)}>
               <span className="host-approval-level-title"><Icon name={icon}/><strong>{label}</strong>{selectedLevel===key&&<Icon name="check" className="host-level-check"/>}</span>
               <small>{description}</small>
@@ -309,7 +313,7 @@ export default function HostHome({status,credentials,request,approve,reject,reco
               <span className="host-permission-switch" aria-hidden="true"/>
             </label>)}
           </div>
-          <p className="host-approval-note">Chat aparece activado por defecto; puedes desmarcarlo. Podrás cambiar estos permisos o desconectar en cualquier momento.</p>
+          <p className="host-approval-note">En control total, el anfitrión siempre verá qué pantalla está compartida y podrá revocar el control. Chat aparece activado por defecto; puedes cambiar los permisos o desconectar en cualquier momento.</p>
           <footer className="host-approval-actions"><button type="button" className="host-reject" onClick={rejectRequest}><Icon name="disconnect"/>Rechazar</button><button type="button" className="host-accept" onClick={approveRequest}><Icon name="check"/>Elegir pantalla y aceptar</button></footer>
         </section>
       </div>}

@@ -166,6 +166,13 @@
   font-size: 11px;
 }
 
+.host-app-version {
+  display: block;
+  padding: 0 5px 13px;
+  color: var(--host-muted);
+  font-size: 9px;
+}
+
 .host-theme-quick {
   width: 100%;
   justify-content: flex-start !important;

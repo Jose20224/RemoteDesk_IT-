@@ -78,11 +78,11 @@ jobs:
 
       - name: Build associated installer
         if: steps.release.outputs.target == 'ambas' || steps.release.outputs.target == 'asociado'
-        run: npm run installer:host -- --config.extraMetadata.version=${{ steps.release.outputs.version }}-asociado.0
+        run: npm run installer:host -- --config.extraMetadata.version=${{ steps.release.outputs.version }}
 
       - name: Build technician installer
         if: steps.release.outputs.target == 'ambas' || steps.release.outputs.target == 'tecnico'
-        run: npm run installer:technician -- --config.extraMetadata.version=${{ steps.release.outputs.version }}-tecnico.0
+        run: npm run installer:technician -- --config.extraMetadata.version=${{ steps.release.outputs.version }}
 
       - name: Validate update artifacts
         shell: bash
@@ -107,14 +107,13 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           VERSION: ${{ steps.release.outputs.version }}
         run: |
-          gh release create "v${VERSION}-asociado.0" \
+          gh release create "v${VERSION}-asociado" \
             release/asociado/*.exe \
             release/asociado/*.blockmap \
             release/asociado/asociado.yml \
             --repo "$GITHUB_REPOSITORY" \
             --title "RemoteDesk IT Asociado ${VERSION}" \
-            --notes "Instalador y actualización automática del asociado." \
-            --prerelease \
+            --notes "Instalador y actualización automática estable del asociado." \
             --target "$GITHUB_SHA"
 
       - name: Publish technician release
@@ -124,12 +123,11 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           VERSION: ${{ steps.release.outputs.version }}
         run: |
-          gh release create "v${VERSION}-tecnico.0" \
+          gh release create "v${VERSION}-tecnico" \
             release/tecnico/*.exe \
             release/tecnico/*.blockmap \
             release/tecnico/tecnico.yml \
             --repo "$GITHUB_REPOSITORY" \
             --title "RemoteDesk IT Técnico ${VERSION}" \
-            --notes "Instalador y actualización automática del técnico." \
-            --prerelease \
+            --notes "Instalador y actualización automática estable del técnico." \
             --target "$GITHUB_SHA"

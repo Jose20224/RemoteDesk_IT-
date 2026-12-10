@@ -254,6 +254,48 @@
   outline-offset: 3px;
 }
 
+.host-session .host-current-screen {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 7px;
+  padding: 7px 8px;
+  border: 1px solid #34434c;
+  border-radius: 6px;
+  color: #b9c9d4;
+  font-size: 10px;
+}
+
+.host-session .host-current-screen strong {
+  color: #f3f6f8;
+}
+
+.host-session .host-control-mode {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin: 4px 0 9px;
+  color: #c5d0d8;
+  font-size: 10px;
+}
+
+.host-session .host-control-mode select {
+  width: 100%;
+  min-height: 30px;
+  padding: 5px 7px;
+  border: 1px solid #3f4850;
+  border-radius: 5px;
+  background: #14191d;
+  color: #dfe3e8;
+  font: inherit;
+}
+
+.host-session .host-control-mode select:disabled,
+.host-session .host-control-toggle input:disabled {
+  cursor: not-allowed;
+  opacity: .6;
+}
+
 .host-session .host-exchange,
 .session-panel .exchange-content {
   margin: 0;

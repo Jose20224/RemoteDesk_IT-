@@ -20,7 +20,7 @@ function formatSessionStart(value) {
   return Number.isFinite(timestamp)?new Date(timestamp).toLocaleString('es-MX',{dateStyle:'short',timeStyle:'short'}):'Fecha no disponible';
 }
 
-export default function TechnicianHome({url,setUrl,status,onServer,id,setId,password,setPassword,name,setName,onConnect,history,quality,onQuality}) {
+export default function TechnicianHome({appVersion,url,setUrl,status,onServer,id,setId,password,setPassword,name,setName,onConnect,history,quality,onQuality}) {
   const [showPassword,setShowPassword]=useState(false);
   const [theme,setTheme]=useState(()=>localStorage.technicianTheme||'dark');
   const [saved,setSaved]=useState('');
@@ -53,7 +53,7 @@ export default function TechnicianHome({url,setUrl,status,onServer,id,setId,pass
     <aside className="tech-sidebar">
       <div><div className="tech-brand"><span className="tech-brand-icon"><Icon name="monitor" size={20}/></span><div><strong>RemoteDesk IT</strong><small>Soporte remoto seguro</small></div></div>
         <nav aria-label="Navegación principal"><button className={'tech-nav '+(page==='help'?'selected':'')} onClick={()=>setPage('help')}><Icon name="monitor"/>Dar ayuda</button><button className={'tech-nav '+(page==='history'?'selected':'')} onClick={()=>setPage('history')}><Icon name="history"/>Historial</button><button className={'tech-nav '+(page==='settings'?'selected':'')} onClick={()=>setPage('settings')}><Icon name="settings"/>Ajustes</button></nav>
-      </div><div className="tech-sidebar-footer"><span className="tech-sidebar-status"><i className={connected?'online':''}/>{connected?'Conectado':'Sin conexión'}</span><small>Cliente de soporte remoto</small></div>
+      </div><div className="tech-sidebar-footer"><span className="tech-sidebar-status"><i className={connected?'online':''}/>{connected?'Conectado':'Sin conexión'}</span><small>Cliente de soporte remoto</small>{appVersion&&<small className="tech-app-version">Versión v{appVersion}</small>}</div>
     </aside>
     <main className="tech-main">
        {page==='settings'?<><header className="tech-header settings-header"><div><h1>Ajustes de soporte</h1><p>Configura el servidor, la conectividad y la apariencia de la sesión.</p></div><button className="settings-save" onClick={saveSettings}><Icon name="check"/>Guardar cambios</button></header>

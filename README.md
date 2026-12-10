@@ -14,18 +14,18 @@ npm run app abre el cliente desde fuentes. npm test comprueba señalización y p
 ## Actualizaciones automáticas
 Las aplicaciones Windows comprueban GitHub Releases al iniciar, descargan las actualizaciones en segundo plano y las instalan al cerrar la aplicación. El asociado y el técnico usan canales separados. Las versiones existentes anteriores a la primera release con actualizador deben instalar esa versión manualmente una vez; las siguientes se actualizan automáticamente.
 
-Para publicar una versión para ambas aplicaciones:
-1. Actualizar la versión estable en `package.json` y `package-lock.json`. Por ejemplo, `npm version 0.2.9 --no-git-tag-version` actualiza ambos archivos.
-2. Confirmar y subir los cambios a GitHub.
-3. Crear y subir una etiqueta que coincida exactamente con la versión: `git tag v0.2.9` y `git push origin v0.2.9`.
-4. En GitHub, revisar la ejecución de **Actions → Build and publish Windows updates**. Una etiqueta `v*` publica ambas aplicaciones; no subir manualmente etiquetas con los sufijos `-asociado.0` o `-tecnico.0`.
+Para publicar una versión estable para ambas aplicaciones:
+1. Actualizar la versión estable en `package.json` y `package-lock.json`. Por ejemplo, `npm version 0.2.10 --no-git-tag-version` actualiza ambos archivos.
+2. Confirmar los cambios y subirlos a la rama principal.
+3. Crear una etiqueta que coincida exactamente con la versión y subirla: `git tag v0.2.10` y `git push origin v0.2.10`.
+4. En GitHub, revisar la ejecución de **Actions → Build and publish Windows updates**. El workflow publica dos releases estables separados: `v0.2.10-asociado` y `v0.2.10-tecnico`. El actualizador de cada aplicación solo acepta releases estables.
 
 Para publicar solo una aplicación:
-1. Actualizar la versión en `package.json` y `package-lock.json` (por ejemplo, `npm version 0.2.9 --no-git-tag-version`), confirmar y subir los cambios a GitHub. No crear ni subir una etiqueta `v*`.
+1. Actualizar la versión en `package.json` y `package-lock.json` (por ejemplo, `npm version 0.2.10 --no-git-tag-version`), confirmar y subir los cambios a GitHub. No crear ni subir una etiqueta `v*`.
 2. En GitHub, abrir **Actions → Build and publish Windows updates → Run workflow**, seleccionar la rama que contiene los cambios y elegir `asociado` o `tecnico` en **Aplicación que se actualizará**. El valor `ambas` publica las dos.
 3. Revisar la ejecución en Actions y confirmar que la release correspondiente se creó correctamente.
 
-Cada publicación de una aplicación necesita una versión que no se haya publicado ya para ese canal. Por ejemplo, si `0.2.9` ya se publicó para Técnico, aumenta la versión antes de volver a publicar Técnico. La aplicación que no se seleccionó no recibe esa actualización y conservará su versión hasta que se publique una actualización para su canal. No ejecutar dos veces una publicación con la misma versión y aplicación: la etiqueta de release ya existirá.
+Cada publicación de una aplicación necesita una versión que no se haya publicado ya para ese canal. Por ejemplo, si `0.2.10` ya se publicó para Técnico, aumenta la versión antes de volver a publicar Técnico. La aplicación que no se seleccionó no recibe esa actualización y conservará su versión hasta que se publique una actualización para su canal. No ejecutar dos veces una publicación con la misma versión y aplicación: la etiqueta de release ya existirá.
 
 El workflow usa el `GITHUB_TOKEN` integrado y necesita permiso de escritura de contenidos para crear releases. Si falla por permisos, revisar **Settings → Actions → General → Workflow permissions** y permitir escritura. No se requiere crear un token personal ni agregar secretos.
 

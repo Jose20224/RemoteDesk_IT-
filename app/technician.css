@@ -13,6 +13,7 @@
 .tech-shell .tech-nav.selected svg{color:#fff}
 .tech-sidebar-footer{display:grid;gap:7px;padding:14px 8px 2px;border-color:#27313a;font-size:12px}
 .tech-sidebar-footer small{font-size:10px}
+.tech-app-version{color:#7f919f}
 .tech-sidebar-status{display:flex;align-items:center;gap:7px;color:#aab8c3}
 .tech-sidebar-status i{width:7px;height:7px;border-radius:50%;background:#c17948}
 .tech-sidebar-status i.online{background:#42cc83}

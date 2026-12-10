@@ -7,6 +7,10 @@ services:
     envVars:
       - key: HOST
         value: 0.0.0.0
+      - key: MAX_CONNECTIONS_PER_IP
+        value: 25
+      - key: TRUST_PROXY
+        value: "true"
       - key: ALLOWED_ORIGINS
         value: "null,file://"
       - key: STUN_URLS
