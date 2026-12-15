@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Download Electron runtime
+        run: npx install-electron --no
+
+      - name: Verify Electron runtime
+        shell: pwsh
+        run: |
+          if (-not (Test-Path 'node_modules/electron/dist')) {
+            throw 'Electron runtime was not downloaded to node_modules/electron/dist'
+          }
+
+      - name: Test server and shared logic
+        run: npm test
+
+      - name: Build application
+        run: npm run app:build
+
+      - name: Test native control driver
+        run: npm run test:driver

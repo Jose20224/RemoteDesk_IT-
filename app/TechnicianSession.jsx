@@ -1,7 +1,7 @@
 import React,{useEffect,useState} from 'react';
 import Exchange from './Exchange.jsx';
 import Icon from './Icon.jsx';
-import {pointer} from './control-view.js';
+import {pointer} from './control-view.ts';
 import './session.css';
 
 export default function TechnicianSession({id,controlled,controlMode,quality,onQuality,channel,video,ctrl,lastMove,stop,status,displays,screenSwitchNotice}){

@@ -97,7 +97,7 @@ export default function HostHome({appVersion,status,credentials,request,approve,
     localStorage.hostTheme=theme;
     localStorage.hostQrLifetime=qrLifetime;
     localStorage.hostQrGracePeriod=qrGracePeriod;
-    setSaved('Preferencias de vista guardadas. No afectan al QR demostrativo.');
+    setSaved('Preferencias de vista guardadas. La conexión por QR estará disponible en una versión posterior.');
   };
   const rejectRequest=()=>{
     if(request){
@@ -152,17 +152,17 @@ export default function HostHome({appVersion,status,credentials,request,approve,
     <main className="host-main">
       {page==='settings'?<>
         <header className="host-header">
-          <div><h1>Ajustes</h1><p>Personaliza la vigencia del código QR, la carpeta de descargas y el tema visual.</p></div>
+          <div><h1>Ajustes</h1><p>Personaliza la carpeta de descargas y el tema visual. La conexión por QR estará disponible en una versión posterior.</p></div>
           <button className="host-settings-save" onClick={saveTheme}><Icon name="check"/>Guardar cambios</button>
         </header>
         <section className="host-settings-card">
           <div className="host-settings-title"><Icon name="qr"/><h2>Vigencia y periodo de gracia del QR</h2></div>
-          <p>Define cuánto tiempo permanece válido el código QR que compartas para recibir asistencia.</p>
+          <p>Esta configuración se activará cuando la conexión por QR esté disponible en una versión posterior.</p>
           <div className="host-settings-grid">
             <label>Tiempo de vigencia del QR<select value={qrLifetime} onChange={event=>{setQrLifetime(event.target.value);setSaved('')}}><option value="5">5 minutos (recomendado)</option><option value="10">10 minutos</option><option value="15">15 minutos</option><option value="30">30 minutos</option></select></label>
             <label>Periodo de gracia tras vencer<select value={qrGracePeriod} onChange={event=>{setQrGracePeriod(event.target.value);setSaved('')}}><option value="30">30 segundos</option><option value="60">1 minuto</option><option value="120">2 minutos</option></select></label>
           </div>
-          <p className="host-settings-preview-note">Vista previa: estos valores aún no modifican el QR demostrativo.</p>
+          <p className="host-settings-preview-note">La generación y lectura de códigos QR todavía no están disponibles.</p>
         </section>
         <section className="host-settings-card">
           <div className="host-settings-title"><Icon name="file"/><h2>Carpeta de descargas</h2></div>
@@ -211,7 +211,7 @@ export default function HostHome({appVersion,status,credentials,request,approve,
         <header className="host-header host-qr-header">
           <div className="host-qr-title">
             <button className="host-back-button" onClick={()=>setQrPanel(false)} aria-label="Volver a recibir ayuda"><Icon name="back"/></button>
-            <div><h1>Panel del código QR</h1><p>Comparte un acceso temporal cuando la conexión por QR esté disponible.</p></div>
+            <div><h1>Estado del código QR</h1><p>La conexión por QR estará disponible en una versión posterior.</p></div>
           </div>
           <span className="host-qr-header-status" role="status"><i/>Función pendiente</span>
         </header>
@@ -225,7 +225,7 @@ export default function HostHome({appVersion,status,credentials,request,approve,
             <div className="host-qr-placeholder" aria-label="Código QR no disponible">
               <span className="host-qr-icon"><Icon name="qr" size={38}/></span>
               <strong>QR no generado</strong>
-              <small>La función aún está en desarrollo</small>
+              <small>Disponible en una versión posterior</small>
             </div>
             <div className="host-qr-timer">
               <span className="host-qr-clock"><Icon name="history" size={18}/></span>
@@ -233,7 +233,7 @@ export default function HostHome({appVersion,status,credentials,request,approve,
               <small>Vigencia no disponible</small>
             </div>
           </div>
-          <p className="host-qr-notice"><Icon name="shield"/>El acceso por QR todavía no está habilitado. Comparte el ID y la contraseña temporal desde la pantalla anterior.</p>
+          <p className="host-qr-notice"><Icon name="shield"/>La conexión por QR aún no está disponible. Estará incluida en una versión posterior; por ahora comparte el ID y la contraseña temporal desde la pantalla anterior.</p>
           <footer>
             <div>
               <button disabled title="Disponible cuando se implemente la generación de QR"><Icon name="download"/>Guardar como imagen</button>
@@ -267,7 +267,7 @@ export default function HostHome({appVersion,status,credentials,request,approve,
           <hr/>
           <footer>
             <span><Icon name="shield"/>Comparte el ID y la contraseña solo con la persona que te dará soporte.</span>
-            <button className="host-qr-button" onClick={()=>setQrPanel(true)}><Icon name="qr"/>Ver panel del código QR</button>
+            <button className="host-qr-button" onClick={()=>setQrPanel(true)}><Icon name="qr"/>Ver estado del código QR</button>
           </footer>
           {!online&&<div className="host-reconnect"><p className="host-status" role="status">{status}</p><button onClick={reconnect}><Icon name="server"/>Reintentar ahora</button></div>}
         </section>

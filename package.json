@@ -1,12 +1,13 @@
 {
   "name": "remotedesk-it",
-  "version": "0.2.10",
+  "version": "0.3.1",
   "private": true,
   "type": "module",
   "scripts": {
     "build": "tsc",
+    "typecheck:app": "tsc -p app/tsconfig.json",
     "start": "node --env-file-if-exists=.env dist/server/index.js",
-    "test": "npm run build && node dist/tests/config.js && node dist/tests/integration.js && node dist/tests/permissions.js && node dist/tests/host-history.js",
+    "test": "npm run build && npm run typecheck:app && node dist/tests/config.js && node dist/tests/integration.js && node dist/tests/permissions.js && node dist/tests/host-history.js",
     "app:build": "vite build --config app/vite.config.mjs",
     "app": "npm run app:build && electron app/main.cjs",
     "test:driver": "node tests/driver-check.cjs",

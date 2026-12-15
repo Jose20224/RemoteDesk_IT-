@@ -9,7 +9,9 @@ Cliente de asistencia remota para Windows x64 con consentimiento por sesión. El
 5. Conceder control, chat, archivos o portapapeles según necesidad. Desconectar ahora termina la sesión.
 
 ## Desarrollo y pruebas
-npm run app abre el cliente desde fuentes. npm test comprueba señalización y permisos. npm run test:driver verifica la carga del módulo nativo. npm run installer genera el instalador x64.
+npm run app abre el cliente desde fuentes. npm test comprueba señalización, permisos y tipos críticos de la interfaz. npm run test:driver verifica la carga del módulo nativo. npm run installer genera el instalador x64.
+
+El workflow **CI** se ejecuta automáticamente en pushes y pull requests hacia `main`. Instala dependencias con `npm ci`, compila el servidor y la interfaz, y verifica el controlador nativo en Windows. El workflow de publicación repite estas comprobaciones antes de construir los instaladores.
 
 ## Actualizaciones automáticas
 Las aplicaciones Windows comprueban GitHub Releases al iniciar, descargan las actualizaciones en segundo plano y las instalan al cerrar la aplicación. El asociado y el técnico usan canales separados. Las versiones existentes anteriores a la primera release con actualizador deben instalar esa versión manualmente una vez; las siguientes se actualizan automáticamente.

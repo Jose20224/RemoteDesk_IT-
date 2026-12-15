@@ -1,11 +1,35 @@
-export function connectControl(peer, host, current, changed, displayEvent=()=>{}){
-  let channel, token, live=true, granted=false, controlMode='partial', revision=0,lastDisplayRequest=0;
+import type {ControlMode,ControlDisplayEvent,DisplayItem} from './session-types.js';
+import {isDisplayItem} from './session-utils.js';
+
+interface ControlApi{
+  attach(channel:RTCDataChannel):void;
+  revoke():void;
+  close():void;
+  isGranted():boolean;
+  isFullControl():boolean;
+  requestDisplaySwitch(requestId:string,displayId:string):boolean;
+  replyDisplaySwitch(requestId:string,accepted:boolean,displayId:string):void;
+  refreshDisplays():void;
+  grant(mode?:ControlMode):Promise<void>;
+  send(event:unknown):void;
+}
+
+export function connectControl(
+  peer:RTCPeerConnection,
+  host:boolean,
+  current:()=>boolean,
+  changed:(granted:boolean)=>void,
+  displayEvent:(event:ControlDisplayEvent)=>void=()=>{}
+):ControlApi{
+  let channel:RTCDataChannel|undefined;
+  let token:string|null=null;
+  let live=true, granted=false, controlMode:ControlMode='partial', revision=0,lastDisplayRequest=0;
   const knownDisplays=new Set();
   function publishDisplays(c=channel){
     window.deskControl.getDisplays().then(displays=>{
       if(!live||channel!==c||c?.readyState!=='open'||!Array.isArray(displays))return;
       knownDisplays.clear();
-      for(const item of displays)if(item&&typeof item.id==='string'&&/^\d+$/.test(item.id))knownDisplays.add(item.id);
+      for(const item of displays)if(isDisplayItem(item))knownDisplays.add(item.id);
       c.send(JSON.stringify({type:'display-list',displays}));
       displayEvent({type:'display-list',displays});
     }).catch(()=>displayEvent({type:'display-list-error'}));
@@ -14,7 +38,7 @@ export function connectControl(peer, host, current, changed, displayEvent=()=>{}
     ++revision;token=null;granted=false;controlMode='partial';changed(false);
     if(host){window.deskControl.revoke();if(channel?.readyState==='open')channel.send('off')}
   }
-  function attach(c){
+  function attach(c:RTCDataChannel){
     channel=c;
     c.onopen=()=>{if(host)publishDisplays(c)};
     c.onmessage=({data})=>{
@@ -29,7 +53,7 @@ export function connectControl(peer, host, current, changed, displayEvent=()=>{}
         try{
           const message=JSON.parse(data);
           if(message?.type==='display-list'&&Array.isArray(message.displays)&&message.displays.length<=32){
-            const displays=message.displays.filter(item=>item&&typeof item.id==='string'&&/^\d+$/.test(item.id)&&Number.isInteger(item.index)&&item.index>0&&typeof item.label==='string');
+            const displays=message.displays.filter(isDisplayItem);
             knownDisplays.clear();
             for(const item of displays)knownDisplays.add(item.id);
             displayEvent({type:'display-list',displays});return;
@@ -37,7 +61,9 @@ export function connectControl(peer, host, current, changed, displayEvent=()=>{}
           if(message?.type==='display-switch-result'&&typeof message.requestId==='string'&&typeof message.accepted==='boolean'){
             displayEvent(message);return;
           }
-        }catch{}
+        }catch(error){
+          console.warn('Mensaje de control inválido:',error);
+        }
         return;
       }
       if(!token)return;
@@ -45,7 +71,7 @@ export function connectControl(peer, host, current, changed, displayEvent=()=>{}
         const message=JSON.parse(data);
         if(message?.type==='display-switch-request'&&typeof message.requestId==='string'&&/^[0-9a-f-]{36}$/i.test(message.requestId)&&typeof message.displayId==='string'&&knownDisplays.has(message.displayId)){
           if(Date.now()-lastDisplayRequest<5000){
-            channel.send(JSON.stringify({type:'display-switch-result',requestId:message.requestId,accepted:false,displayId:message.displayId}));
+            c.send(JSON.stringify({type:'display-switch-result',requestId:message.requestId,accepted:false,displayId:message.displayId}));
             return;
           }
           lastDisplayRequest=Date.now();
@@ -53,7 +79,9 @@ export function connectControl(peer, host, current, changed, displayEvent=()=>{}
           return;
         }
         window.deskControl.input(token,message);
-      }catch{}
+      }catch(error){
+        console.warn('Solicitud de control inválida:',error);
+      }
     };
     c.onclose=()=>{if(live)revoke()};
   }
@@ -63,25 +91,27 @@ export function connectControl(peer, host, current, changed, displayEvent=()=>{}
     isGranted(){return !!token&&granted&&live&&current()},
     isFullControl(){return host&&!!token&&granted&&controlMode==='full'&&live&&current()},
     requestDisplaySwitch(requestId,displayId){
-      if(host||!granted||!current()||channel?.readyState!=='open'||!knownDisplays.has(displayId))return false;
-      channel.send(JSON.stringify({type:'display-switch-request',requestId,displayId}));return true;
+      const activeChannel=channel;
+      if(host||!granted||!current()||activeChannel?.readyState!=='open'||!knownDisplays.has(displayId))return false;
+      activeChannel.send(JSON.stringify({type:'display-switch-request',requestId,displayId}));return true;
     },
     replyDisplaySwitch(requestId,accepted,displayId){
-      if(!host||channel?.readyState!=='open')return;
-      channel.send(JSON.stringify({type:'display-switch-result',requestId,accepted,displayId}));
+      const activeChannel=channel;
+      if(!host||activeChannel?.readyState!=='open')return;
+      activeChannel.send(JSON.stringify({type:'display-switch-result',requestId,accepted,displayId}));
     },
     refreshDisplays(){if(host)publishDisplays()},
-    async grant(mode='partial'){const attempt=++revision;if(!host||!channel||!['partial','full'].includes(mode))return;
-      if(channel.readyState==='connecting')await new Promise(resolve=>{channel.addEventListener('open',resolve,{once:true});channel.addEventListener('close',resolve,{once:true})});
-      if(!live||!current()||revision!==attempt||channel.readyState!=='open')return;
+    async grant(mode:ControlMode='partial'){const attempt=++revision;const activeChannel=channel;if(!host||!activeChannel||!['partial','full'].includes(mode))return;
+      if(activeChannel.readyState==='connecting')await new Promise(resolve=>{activeChannel.addEventListener('open',resolve,{once:true});activeChannel.addEventListener('close',resolve,{once:true})});
+      if(!live||!current()||revision!==attempt||activeChannel.readyState!=='open')return;
       const value=await window.deskControl.grant(mode);
-      if(!live||!current()||revision!==attempt||!value||channel.readyState!=='open')return;
-      token=value;granted=true;controlMode=mode;channel.send('on:'+mode);changed(true);
+      if(!live||!current()||revision!==attempt||!value||activeChannel.readyState!=='open')return;
+      token=value;granted=true;controlMode=mode;activeChannel.send('on:'+mode);changed(true);
     },
     send(event){if(!host&&granted&&current()&&channel?.readyState==='open')channel.send(JSON.stringify(event))}
   };
 }
-export function pointer(video,event){
+export function pointer(video:HTMLVideoElement,event:Pick<PointerEvent,'clientX'|'clientY'>){
   const rect=video.getBoundingClientRect();
   if(!video.videoWidth||!rect.width)return null;
   const scale=Math.min(rect.width/video.videoWidth,rect.height/video.videoHeight);
